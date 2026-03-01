@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+seen_posts.json
+debug_page.html
+*.log
+.DS_Store
