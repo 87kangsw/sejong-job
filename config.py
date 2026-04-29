@@ -24,6 +24,11 @@ SITES = [
         "url": "https://www.sctc.kr/bbs/BBSS1612050907003021/?category=13",
         "parser": "sctc",
     },
+    {
+        "name": "세종시 일자리센터",
+        "url": "https://www.sejong.go.kr/prog/recruit/job/sub01_02/T1/list.do",
+        "parser": "sejong_jobs",
+    },
 ]
 
 # ──────────────────────────────────────────────
