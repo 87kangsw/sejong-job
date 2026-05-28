@@ -301,6 +301,72 @@ def _extract_id_sctc(href: str) -> str:
 
 
 # ═══════════════════════════════════════════════
+#  파서 3: 세종특별자치시 일자리센터 (sejong_jobs)
+# ═══════════════════════════════════════════════
+
+def parse_sejong_jobs(html: str, site_name: str) -> List[JobPost]:
+    """
+    세종특별자치시 일자리센터 채용공고 파싱
+
+    테이블 구조: table.table-default
+    칼럼: 순번, 제목, 접수기간, 등록일, 작성자, 접수상태, 조회수
+    상세 URL: /prog/recruit/job/sub01_02/view.do?pageIndex=1&cntNo=...&announce_type=T1
+    게시글 ID: URL의 cntNo 파라미터
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    posts = []
+
+    table = soup.select_one("table.table-default") or soup.select_one("table")
+    if not table:
+        print(f"[WARN] [{site_name}] 테이블을 찾지 못했습니다.")
+        return []
+
+    rows = table.select("tbody tr") or table.select("tr")[1:]
+
+    for row in rows:
+        cols = row.select("td")
+        if len(cols) < 7:
+            continue
+
+        # 공지글(td[0]에 "[공지]") 스킵
+        first_col = cols[0].get_text(strip=True)
+        if "공지" in first_col:
+            continue
+
+        link_tag = row.select_one("a[href*='cntNo=']") or row.select_one("td a")
+        if not link_tag:
+            continue
+
+        title = link_tag.get_text(strip=True)
+        if not title:
+            continue
+        href = link_tag.get("href", "")
+
+        match = re.search(r"cntNo=(\d+)", href)
+        if not match:
+            continue
+        post_id = match.group(1)
+
+        detail_url = href if href.startswith("http") else f"https://www.sejong.go.kr{href}"
+
+        date = cols[3].get_text(strip=True)
+        status = cols[5].get_text(strip=True)
+        views = cols[6].get_text(strip=True).replace(",", "")
+
+        # 접수상태가 있으면 제목 앞에 prefix
+        if status and status not in title:
+            title = f"[{status}] {title}"
+
+        posts.append(JobPost(
+            post_id=post_id, title=title, date=date,
+            url=detail_url, site_name=site_name,
+            views=views,
+        ))
+
+    return posts
+
+
+# ═══════════════════════════════════════════════
 #  공통 유틸리티
 # ═══════════════════════════════════════════════
 
@@ -331,6 +397,7 @@ def _extract_views(cols) -> str:
 PARSERS = {
     "sjfmc": parse_sjfmc,
     "sctc": parse_sctc,
+    "sejong_jobs": parse_sejong_jobs,
 }
 
 
