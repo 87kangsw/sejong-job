@@ -36,8 +36,11 @@ GitHub Actions로 30분마다 자동 실행되며, 공고 기록은 GitHub Gist�
 | Secret 이름 | 값 |
 |---|---|
 | `DISCORD_WEBHOOK_URL` | 디스코드 웹훅 URL |
+| `DISCORD_WEBHOOK_URL_2` | (선택) 두 번째 디스코드 웹훅 URL |
 | `GIST_ID` | Gist ID |
 | `GH_TOKEN` | Personal Access Token |
+
+> 💡 `DISCORD_WEBHOOK_URL_2`까지 설정하면 두 채널 모두에 동일한 알림이 전송됩니다.
 
 ### 3. 레포에 코드 푸시
 

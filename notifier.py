@@ -14,8 +14,8 @@ import config
 # ═══════════════════════════════════════════════
 
 def send_discord(posts: List[JobPost]):
-    """Discord Webhook으로 새 공고를 알립니다."""
-    if not config.DISCORD_WEBHOOK_URL:
+    """Discord Webhook으로 새 공고를 알립니다. 여러 webhook이 설정되어 있으면 모두 전송합니다."""
+    if not config.DISCORD_WEBHOOK_URLS:
         print("[ERROR] DISCORD_WEBHOOK_URL이 설정되지 않았습니다.")
         return
 
@@ -61,18 +61,16 @@ def send_discord(posts: List[JobPost]):
             "embeds": [embed],
         }
 
-        try:
-            resp = requests.post(
-                config.DISCORD_WEBHOOK_URL,
-                json=payload,
-                timeout=10,
-            )
-            if resp.status_code == 204:
-                print(f"[OK] Discord 전송 완료: [{post.site_name}] {post.title}")
-            else:
-                print(f"[ERROR] Discord 전송 실패 ({resp.status_code}): {resp.text}")
-        except requests.RequestException as e:
-            print(f"[ERROR] Discord 요청 실패: {e}")
+        for idx, webhook_url in enumerate(config.DISCORD_WEBHOOK_URLS, start=1):
+            label = f"#{idx}" if len(config.DISCORD_WEBHOOK_URLS) > 1 else ""
+            try:
+                resp = requests.post(webhook_url, json=payload, timeout=10)
+                if resp.status_code == 204:
+                    print(f"[OK] Discord{label} 전송 완료: [{post.site_name}] {post.title}")
+                else:
+                    print(f"[ERROR] Discord{label} 전송 실패 ({resp.status_code}): {resp.text}")
+            except requests.RequestException as e:
+                print(f"[ERROR] Discord{label} 요청 실패: {e}")
 
 
 # ═══════════════════════════════════════════════
